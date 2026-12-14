@@ -30,7 +30,7 @@ function formatDate(value, options = { year: "numeric", month: "long", day: "num
 }
 
 function showNotFound() {
-  result.innerHTML = '<div class="notice-card not-found"><span class="notice-icon">?</span><div><h2>Tracking ID not found</h2><p>Check the number and try again. Tracking IDs start with SPG followed by 6 digits.</p></div></div>';
+  result.innerHTML = '<div class="notice-card not-found"><span class="notice-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M9.7 9a2.4 2.4 0 1 1 4.2 1.6c-1.1 1.1-1.9 1.4-1.9 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="17" r=".9" fill="currentColor"/></svg></span><div><h2>Tracking ID not found</h2><p>Check the number and try again. Tracking IDs start with SPG followed by 6 digits.</p></div></div>';
 }
 
 function renderShipment(shipment, trackingId) {
@@ -85,7 +85,7 @@ async function lookup(rawId, updateUrl = true) {
     renderShipment(shipmentSnapshot.data(), trackingId);
   } catch (requestError) {
     console.error("Shipment lookup failed:", requestError);
-    result.innerHTML = '<div class="notice-card error-card"><span class="notice-icon">!</span><div><h2>We couldn’t load this shipment</h2><p>Please try again in a moment. If the problem continues, contact <a href="mailto:support@swiftparcelglobal.online">support@swiftparcelglobal.online</a>.</p></div></div>';
+    result.innerHTML = '<div class="notice-card error-card"><span class="notice-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 22 20H2L12 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 9v5m0 3h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><div><h2>We couldn’t load this shipment</h2><p>Please try again in a moment. If the problem continues, contact <a href="mailto:support@swiftparcelglobal.online">support@swiftparcelglobal.online</a>.</p></div></div>';
   } finally {
     setLoading(false);
   }

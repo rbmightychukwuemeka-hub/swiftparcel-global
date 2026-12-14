@@ -223,7 +223,7 @@ async function loadShipments() {
       getDocs(collection(db, "shipment_private"))
     ]);
     if (snapshot.empty) {
-      shipmentsList.innerHTML = '<div class="empty-state"><span class="service-icon icon-cyan">▧</span><h3>No shipments yet</h3><p>Create a shipment above to get started.</p></div>';
+      shipmentsList.innerHTML = '<div class="empty-state"><span class="service-icon icon-cyan"><svg viewBox="0 0 24 24" fill="none" role="img" aria-label="No shipments"><path d="m3.5 7.5 8.5-4 8.5 4v9l-8.5 4-8.5-4v-9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m3.8 7.7 8.2 4 8.2-4M12 11.8v8.4" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span><h3>No shipments yet</h3><p>Create a shipment above to get started.</p></div>';
       return;
     }
     const privateById = new Map(privateSnapshot.docs.map((entry) => [entry.id, entry.data()]));
