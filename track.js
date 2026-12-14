@@ -54,9 +54,9 @@ function renderShipment(shipment, trackingId) {
     <article class="shipment-card">
       <div class="shipment-card-heading"><div><p class="eyebrow eyebrow-dark">TRACKING NUMBER</p><h2>${escapeHtml(trackingId)}</h2></div><span class="status-pill result-status">${escapeHtml(shipment.status || "Status unavailable")}</span></div>
       <div class="shipment-route">
-        <div class="route-stop"><span class="route-label">SENDER</span><strong>${escapeHtml(shipment.senderCountry || "Not available")}</strong><span>${escapeHtml(shipment.senderName || "")}</span></div>
+        <div class="route-stop"><span class="route-label">SENDER</span><strong>${escapeHtml(shipment.senderCountry || "Not available")}</strong></div>
         <span class="route-arrow">→</span>
-        <div class="route-stop"><span class="route-label">RECIPIENT</span><strong>${escapeHtml(shipment.receiverCountry || "Not available")}</strong><span>${escapeHtml(shipment.receiverName || "")}</span></div>
+        <div class="route-stop"><span class="route-label">RECIPIENT</span><strong>${escapeHtml(shipment.receiverCountry || "Not available")}</strong></div>
       </div>
       <div class="shipment-details"><div><span class="route-label">CURRENT LOCATION</span><strong>${escapeHtml(shipment.currentLocation || "Not available")}</strong></div><div><span class="route-label">ESTIMATED DELIVERY</span><strong>${escapeHtml(formatDate(shipment.estimatedDelivery))}</strong></div></div>
       <div class="timeline-heading"><p class="eyebrow eyebrow-dark">SHIPMENT JOURNEY</p><h2>Tracking history</h2></div>

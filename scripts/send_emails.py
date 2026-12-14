@@ -98,9 +98,17 @@ def main() -> int:
         shipment = snapshot.to_dict() or {}
         tracking_id = shipment.get("trackingId") or snapshot.id
         status = shipment.get("status")
-        receiver_email = shipment.get("receiverEmail")
-        if not status or not receiver_email or status == shipment.get("emailSentForStatus"):
+        private_ref = database.collection("shipment_private").document(snapshot.id)
+        private_snapshot = private_ref.get()
+        if not private_snapshot.exists:
+            failed_count += 1
+            logging.error("Private shipment details are missing for %s.", tracking_id)
             continue
+        private_shipment = private_snapshot.to_dict() or {}
+        receiver_email = private_shipment.get("receiverEmail")
+        if not status or not receiver_email or status == private_shipment.get("emailSentForStatus"):
+            continue
+        shipment.update(private_shipment)
         shipment["trackingId"] = tracking_id
         try:
             send_email(resend_api_key, shipment)
@@ -109,7 +117,7 @@ def main() -> int:
             logging.error("Could not send status email for %s: %s", tracking_id, error)
             continue
         try:
-            database.collection("shipments").document(snapshot.id).update(
+            private_ref.update(
                 {"emailSentForStatus": status}
             )
         except GoogleAPICallError:

@@ -6,13 +6,13 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import {
   collection,
-  deleteDoc,
   doc,
   getDocs,
   orderBy,
   query,
   runTransaction,
-  serverTimestamp
+  serverTimestamp,
+  writeBatch
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 const STATUS_OPTIONS = [
@@ -160,31 +160,37 @@ createForm.addEventListener("submit", async (event) => {
     for (let attempt = 0; attempt < 10; attempt += 1) {
       const trackingId = makeTrackingId();
       const shipmentRef = doc(db, "shipments", trackingId);
+      const privateRef = doc(db, "shipment_private", trackingId);
       try {
         await runTransaction(db, async (transaction) => {
-          const existing = await transaction.get(shipmentRef);
-          if (existing.exists()) throw new Error("TRACKING_ID_COLLISION");
+          const [existing, existingPrivate] = await Promise.all([
+            transaction.get(shipmentRef),
+            transaction.get(privateRef)
+          ]);
+          if (existing.exists() || existingPrivate.exists()) throw new Error("TRACKING_ID_COLLISION");
           transaction.set(shipmentRef, {
             trackingId,
-            senderName: values.senderName,
             senderCountry: values.senderCountry,
-            receiverName: values.receiverName,
             receiverCountry: values.receiverCountry,
-            receiverEmail: values.receiverEmail,
-            receiverPhone: values.receiverPhone,
-            packageDescription: values.packageDescription,
             status: values.status,
             currentLocation: values.currentLocation,
             estimatedDelivery: values.estimatedDelivery,
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp(),
-            emailSentForStatus: "",
             history: [{
               status: values.status,
               location: values.currentLocation,
               note: values.note || "Shipment created",
               timestamp: new Date()
             }]
+          });
+          transaction.set(privateRef, {
+            senderName: values.senderName,
+            receiverName: values.receiverName,
+            receiverEmail: values.receiverEmail,
+            receiverPhone: values.receiverPhone,
+            packageDescription: values.packageDescription,
+            emailSentForStatus: ""
           });
         });
         createdId = trackingId;
@@ -212,19 +218,28 @@ async function loadShipments() {
   shipmentsList.innerHTML = '<div class="loading-card"><span class="spinner spinner-large" aria-hidden="true"></span><p>Loading shipments…</p></div>';
   try {
     const shipmentsQuery = query(collection(db, "shipments"), orderBy("createdAt", "desc"));
-    const snapshot = await getDocs(shipmentsQuery);
+    const [snapshot, privateSnapshot] = await Promise.all([
+      getDocs(shipmentsQuery),
+      getDocs(collection(db, "shipment_private"))
+    ]);
     if (snapshot.empty) {
       shipmentsList.innerHTML = '<div class="empty-state"><span class="service-icon icon-cyan">▧</span><h3>No shipments yet</h3><p>Create a shipment above to get started.</p></div>';
       return;
     }
-    shipmentsList.replaceChildren(...snapshot.docs.map((shipmentDoc) => createShipmentCard(shipmentDoc.id, shipmentDoc.data())));
+    const privateById = new Map(privateSnapshot.docs.map((entry) => [entry.id, entry.data()]));
+    const records = snapshot.docs.map((shipmentDoc) => {
+      const privateShipment = privateById.get(shipmentDoc.id);
+      if (!privateShipment) throw new Error(`Private details are missing for ${shipmentDoc.id}.`);
+      return createShipmentCard(shipmentDoc.id, shipmentDoc.data(), privateShipment);
+    });
+    shipmentsList.replaceChildren(...records);
   } catch (error) {
     console.error("Shipment list failed:", error);
-    shipmentsList.innerHTML = '<div class="notice-card error-card"><div><h3>Could not load shipments</h3><p>Confirm the account has admin access and the Firestore rules are published, then refresh.</p></div></div>';
+    shipmentsList.innerHTML = `<div class="notice-card error-card"><div><h3>Could not load shipments</h3><p>${escapeHtml(error.message || "Confirm the account has admin access and the Firestore rules are published, then refresh.")}</p></div></div>`;
   }
 }
 
-function createShipmentCard(id, shipment) {
+function createShipmentCard(id, shipment, privateShipment) {
   const card = document.createElement("article");
   card.className = "shipment-admin-card";
   const title = document.createElement("div");
@@ -235,7 +250,10 @@ function createShipmentCard(id, shipment) {
   summary.textContent = `${shipment.senderCountry || "Unknown"} → ${shipment.receiverCountry || "Unknown"} · Delivery ${formatDate(shipment.estimatedDelivery)}`;
   const details = document.createElement("p");
   details.className = "admin-shipment-recipient";
-  details.textContent = `${shipment.receiverName || "Recipient"} · ${shipment.receiverEmail || "No email"}`;
+  details.textContent = `${privateShipment.receiverName || "Recipient"} · ${privateShipment.receiverEmail || "No email"} · ${privateShipment.receiverPhone || "No phone"}`;
+  const packageDetails = document.createElement("p");
+  packageDetails.className = "admin-shipment-recipient";
+  packageDetails.textContent = `Package: ${privateShipment.packageDescription || "Not provided"}`;
   const updateForm = document.createElement("form");
   updateForm.className = "admin-form shipment-update-form";
   updateForm.innerHTML = `
@@ -290,7 +308,10 @@ function createShipmentCard(id, shipment) {
     const button = event.currentTarget;
     button.disabled = true;
     try {
-      await deleteDoc(doc(db, "shipments", id));
+      const batch = writeBatch(db);
+      batch.delete(doc(db, "shipments", id));
+      batch.delete(doc(db, "shipment_private", id));
+      await batch.commit();
       await loadShipments();
     } catch (error) {
       console.error(`Shipment deletion failed for ${id}:`, error);
@@ -298,7 +319,7 @@ function createShipmentCard(id, shipment) {
       updateForm.querySelector(".form-message").textContent = "Delete failed. Please try again.";
     }
   });
-  card.append(title, summary, details, updateForm);
+  card.append(title, summary, details, packageDetails, updateForm);
   return card;
 }
 

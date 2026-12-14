@@ -10,5 +10,9 @@ service cloud.firestore {
       allow list: if isAdmin();
       allow create, update, delete: if isAdmin();
     }
+
+    match /shipment_private/{trackingId} {
+      allow read, write: if isAdmin();
+    }
   }
 }

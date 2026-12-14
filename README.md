@@ -8,7 +8,7 @@ A mobile-first, static parcel tracking website for GitHub Pages. The pages use F
 - `track.html` — public lookup for one exact tracking document ID
 - `admin.html` — administrator sign-in, shipment creation, updates, listing, and deletion
 - `firebase-config.js` — browser Firebase settings (replace the example values)
-- `firestore.rules` — public single-document reads; admin-only list and write access
+- `firestore.rules` — public single-document tracking reads; admin-only shipment listing and private-data access
 - `.github/workflows/email-bot.yml` and `scripts/send_emails.py` — scheduled email bot
 
 ## 1. Create a Firebase project
@@ -23,7 +23,7 @@ A mobile-first, static parcel tracking website for GitHub Pages. The pages use F
 
 1. Replace the example values in `firebase-config.js` with the Web app config from Firebase Console. These browser config values identify the Firebase project; they are not service-account credentials or API secrets.
 2. In **Firestore Database → Rules**, paste the contents of `firestore.rules` and publish them. Alternatively, deploy the same rules using the Firebase CLI.
-3. The rules allow the public to fetch a single shipment by its document ID, but prevent public collection listing and all public writes. Admins must have the Firebase custom claim `admin: true`.
+3. The rules allow the public to fetch a single, non-sensitive tracking document by its document ID, but prevent public collection listing and all public writes. Recipient contacts and package descriptions are in the `shipment_private` collection and are admin-only. Admins must have the Firebase custom claim `admin: true`.
 
 ### Make your account an administrator
 
@@ -55,36 +55,45 @@ A mobile-first, static parcel tracking website for GitHub Pages. The pages use F
 3. The workflow runs every 15 minutes and can also be started in **Actions → Send shipment status emails → Run workflow**. GitHub scheduled runs may be delayed during busy periods.
 4. Replace `PUT_MY_USA_WHATSAPP_NUMBER_HERE` in the website files and `scripts/send_emails.py` with your WhatsApp number in international digits-only format (no `+`, spaces, or punctuation).
 
-The email worker sends only when `status` differs from `emailSentForStatus` and `receiverEmail` is present. It updates `emailSentForStatus` only after Resend accepts the message. As with any email API, a failure between successful send and the Firestore write can result in a retry on the next run.
+The email worker scans public tracking documents and checks the corresponding private document. It sends only when the status differs from the private document's `emailSentForStatus` and `receiverEmail` is present. It updates that private field only after Resend accepts the message. As with any email API, a failure between successful send and the Firestore write can result in a retry on the next run.
 
 ## 5. Try a shipment
 
-Create a shipment in `admin.html` after setting up the admin claim. The generated document ID is also the tracking number. To test the public page, create a shipment with ID `SPG123456` in Firestore (using the fields described below), then open:
+Create a shipment in `admin.html` after setting up the admin claim. The generated document ID is also the tracking number, and the admin form creates matching public and private documents. To test the public page, create a shipment with ID `SPG123456` in `admin.html`, then open:
 
 `https://swiftparcelglobal.online/track.html?id=SPG123456`
 
 The public tracker does not include demo data; the tracking ID must exist in the Firestore `shipments` collection.
 
-## Firestore shipment shape
+## Firestore document shape
 
-Collection: `shipments`; document ID: tracking ID, for example `SPG847291`.
+Both collections use the tracking ID as document ID, for example `SPG847291`.
+
+Public tracking collection: `shipments`. Only fields needed for tracking belong here, because anyone with the exact ID can read this document:
 
 ```text
 trackingId: string
-senderName: string
 senderCountry: string
-receiverName: string
 receiverCountry: string
-receiverEmail: string
-receiverPhone: string
-packageDescription: string
 status: string
 currentLocation: string
 estimatedDelivery: "YYYY-MM-DD"
 createdAt: Firestore timestamp
 updatedAt: Firestore timestamp
-emailSentForStatus: string
 history: [{ status, location, note, timestamp }]
 ```
+
+Admin-only collection: `shipment_private`. Do not copy these fields into `shipments`:
+
+```text
+senderName: string
+receiverName: string
+receiverEmail: string
+receiverPhone: string
+packageDescription: string
+emailSentForStatus: string
+```
+
+The admin page creates, updates, and deletes the related documents together. If adding a shipment manually, create both documents with the same tracking ID.
 
 Status values: Order Received, Package Picked Up, In Transit, Arrived at Sorting Facility, Customs Clearance, Out for Delivery, Delivered, Delivery Failed, On Hold.
