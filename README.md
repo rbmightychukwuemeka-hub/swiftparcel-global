@@ -1,0 +1,90 @@
+# SwiftParcel Global
+
+A mobile-first, static parcel tracking website for GitHub Pages. The pages use Firebase Authentication and Cloud Firestore directly; shipment-status email is sent by a scheduled GitHub Actions workflow through Resend.
+
+## What is included
+
+- `index.html` — public landing page and tracking search
+- `track.html` — public lookup for one exact tracking document ID
+- `admin.html` — administrator sign-in, shipment creation, updates, listing, and deletion
+- `firebase-config.js` — browser Firebase settings (replace the example values)
+- `firestore.rules` — public single-document reads; admin-only list and write access
+- `.github/workflows/email-bot.yml` and `scripts/send_emails.py` — scheduled email bot
+
+## 1. Create a Firebase project
+
+1. Open [Firebase Console](https://console.firebase.google.com/) and create a project.
+2. In **Build → Firestore Database**, create a database. Choose a location appropriate for your users.
+3. In **Build → Authentication → Sign-in method**, enable **Email/Password**.
+4. In **Project settings → General → Your apps**, add a Web app. Copy its Firebase configuration.
+5. In **Authentication → Settings → Authorized domains**, add `swiftparcelglobal.online` after the domain is connected.
+
+## 2. Add the Firebase web config and Firestore rules
+
+1. Replace the example values in `firebase-config.js` with the Web app config from Firebase Console. These browser config values identify the Firebase project; they are not service-account credentials or API secrets.
+2. In **Firestore Database → Rules**, paste the contents of `firestore.rules` and publish them. Alternatively, deploy the same rules using the Firebase CLI.
+3. The rules allow the public to fetch a single shipment by its document ID, but prevent public collection listing and all public writes. Admins must have the Firebase custom claim `admin: true`.
+
+### Make your account an administrator
+
+1. Create your admin account in **Authentication → Users → Add user**.
+2. Grant its UID the `admin: true` custom claim with the Firebase Admin SDK. Run this one-time command on a trusted computer with Node.js. Do not put an Admin SDK service-account key in this website or commit it to Git:
+
+   ```sh
+   npm install firebase-admin
+   export GOOGLE_APPLICATION_CREDENTIALS="/absolute/path/to/your-service-account.json"
+   node --input-type=module -e 'import { initializeApp, applicationDefault } from "firebase-admin/app"; import { getAuth } from "firebase-admin/auth"; initializeApp({ credential: applicationDefault() }); const uid = process.argv[1]; if (!uid) throw new Error("Pass the admin user UID"); await getAuth().setCustomUserClaims(uid, { admin: true }); console.log(`Admin claim set for ${uid}`);' YOUR_ADMIN_USER_UID
+   ```
+
+3. Sign out and sign in again on `admin.html` so the refreshed ID token contains the claim. Any other authenticated account is rejected by both the page and Firestore rules.
+
+## 3. Publish the site with GitHub Pages
+
+1. Push the repository to GitHub. In **Settings → Pages**, choose **Deploy from a branch**, select `main` and the `/ (root)` folder, then save.
+2. Wait for the Pages deployment to finish. The site is plain HTML, CSS, and JavaScript; there is no build step.
+3. In the Pages settings, enter `swiftparcelglobal.online` as the custom domain and enable **Enforce HTTPS** after DNS verification.
+4. At your domain's DNS provider, add the records GitHub Pages currently lists for your domain. For an apex domain this is usually four `A` records pointing to GitHub Pages IPs; add the `www` `CNAME` if you want that hostname too. DNS values can change, so use the values shown in GitHub's Pages documentation and wait for DNS to propagate.
+5. In Firebase Authentication's **Authorized domains**, add the exact hostnames used by the site.
+
+## 4. Configure the email bot
+
+1. Verify `swiftparcelglobal.online` as a sending domain in [Resend](https://resend.com/domains) and ensure `noreply@swiftparcelglobal.online` is allowed to send.
+2. In **GitHub → Settings → Secrets and variables → Actions**, add:
+   - `RESEND_API_KEY` — your Resend API key.
+   - `FIREBASE_SERVICE_ACCOUNT` — the complete JSON contents of a dedicated Firebase service-account key. Create the account/key in Google Cloud IAM, grant only the Firestore access needed by this email job, and keep the JSON private. Never commit it.
+3. The workflow runs every 15 minutes and can also be started in **Actions → Send shipment status emails → Run workflow**. GitHub scheduled runs may be delayed during busy periods.
+4. Replace `PUT_MY_USA_WHATSAPP_NUMBER_HERE` in the website files and `scripts/send_emails.py` with your WhatsApp number in international digits-only format (no `+`, spaces, or punctuation).
+
+The email worker sends only when `status` differs from `emailSentForStatus` and `receiverEmail` is present. It updates `emailSentForStatus` only after Resend accepts the message. As with any email API, a failure between successful send and the Firestore write can result in a retry on the next run.
+
+## 5. Try a shipment
+
+Create a shipment in `admin.html` after setting up the admin claim. The generated document ID is also the tracking number. To test the public page, create a shipment with ID `SPG123456` in Firestore (using the fields described below), then open:
+
+`https://swiftparcelglobal.online/track.html?id=SPG123456`
+
+The public tracker does not include demo data; the tracking ID must exist in the Firestore `shipments` collection.
+
+## Firestore shipment shape
+
+Collection: `shipments`; document ID: tracking ID, for example `SPG847291`.
+
+```text
+trackingId: string
+senderName: string
+senderCountry: string
+receiverName: string
+receiverCountry: string
+receiverEmail: string
+receiverPhone: string
+packageDescription: string
+status: string
+currentLocation: string
+estimatedDelivery: "YYYY-MM-DD"
+createdAt: Firestore timestamp
+updatedAt: Firestore timestamp
+emailSentForStatus: string
+history: [{ status, location, note, timestamp }]
+```
+
+Status values: Order Received, Package Picked Up, In Transit, Arrived at Sorting Facility, Customs Clearance, Out for Delivery, Delivered, Delivery Failed, On Hold.

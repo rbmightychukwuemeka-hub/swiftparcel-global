@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#061A3A">
+  <meta name="description" content="SwiftParcel Global shipment administration.">
+  <title>Admin — SwiftParcel Global</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="inner-page">
+  <header class="site-header"><nav class="nav container" aria-label="Main navigation">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 42 42" fill="none"><path d="M5 18.5 21 9l16 9.5v16L21 40 5 34.5v-16Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="m5.5 18.5 15.5 9 15.5-9M21 28v11" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="m28.7 3.2 1.8 4.1 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8 1.8-4.1Z" fill="#00C2FF"/></svg></span><span class="brand-name">SwiftParcel <b>Global</b></span></a>
+    <a class="nav-home" href="index.html">← Back to site</a>
+  </nav></header>
+  <main class="admin-main container">
+    <div class="page-intro"><p class="eyebrow eyebrow-dark">OPERATIONS PORTAL</p><h1>Shipment <span>admin.</span></h1><p>Manage shipments and keep every delivery moving.</p></div>
+    <section class="admin-panel" id="login-panel">
+      <div class="panel-heading"><div><p class="eyebrow eyebrow-dark">ADMIN ACCESS</p><h2>Sign in</h2></div><span class="secure-label">🔒 Secure login</span></div>
+      <form id="login-form" class="admin-form login-form" novalidate>
+        <label>Email address<input name="email" type="email" autocomplete="username" required maxlength="254"></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required minlength="6"></label>
+        <p id="login-message" class="form-message" role="alert"></p>
+        <button class="button button-navy" type="submit"><span class="button-label">Sign in</span><span class="spinner button-spinner" aria-hidden="true"></span></button>
+      </form>
+    </section>
+    <div id="admin-dashboard" hidden>
+      <div class="dashboard-bar"><p id="admin-welcome">Signed in</p><button class="button button-outline" id="sign-out" type="button">Sign out</button></div>
+      <section class="admin-panel">
+        <div class="panel-heading"><div><p class="eyebrow eyebrow-dark">NEW SHIPMENT</p><h2>Create a shipment</h2></div><span class="panel-count">01 / CREATE</span></div>
+        <form id="shipment-form" class="admin-form" novalidate>
+          <div class="form-section-label">SENDER DETAILS</div>
+          <div class="form-grid">
+            <label>Sender name<input name="senderName" type="text" required maxlength="100" autocomplete="name"></label>
+            <label>Sender country<input name="senderCountry" type="text" required maxlength="80" autocomplete="country-name"></label>
+          </div>
+          <div class="form-section-label">RECIPIENT DETAILS</div>
+          <div class="form-grid">
+            <label>Receiver name<input name="receiverName" type="text" required maxlength="100"></label>
+            <label>Receiver country<input name="receiverCountry" type="text" required maxlength="80"></label>
+            <label>Receiver email<input name="receiverEmail" type="email" required maxlength="254" autocomplete="email"></label>
+            <label>Receiver phone<input name="receiverPhone" type="tel" required maxlength="30" autocomplete="tel" pattern="[+0-9(). -]{7,30}"></label>
+          </div>
+          <div class="form-section-label">PARCEL DETAILS</div>
+          <div class="form-grid">
+            <label class="full-field">Package description<textarea name="packageDescription" rows="2" required maxlength="300"></textarea></label>
+            <label>Estimated delivery<input name="estimatedDelivery" type="date" required></label>
+            <label>Current location<input name="currentLocation" type="text" required maxlength="120"></label>
+            <label>Current status<select name="status" required></select></label>
+            <label>Update note<input name="note" type="text" maxlength="200" placeholder="Optional shipment note"></label>
+          </div>
+          <p id="create-message" class="form-message" role="status"></p>
+          <button class="button button-navy" type="submit"><span class="button-label">Create shipment</span><span class="spinner button-spinner" aria-hidden="true"></span></button>
+        </form>
+      </section>
+      <section class="admin-panel shipments-panel">
+        <div class="panel-heading"><div><p class="eyebrow eyebrow-dark">SHIPMENT REGISTER</p><h2>All shipments</h2></div><button id="refresh-shipments" class="button button-outline" type="button">↻ Refresh</button></div>
+        <div id="shipments-list" class="shipments-list" aria-live="polite"></div>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer inner-footer"><div class="container footer-bottom"><span>© <span id="copyright-year"></span> SwiftParcel Global. All rights reserved.</span><a href="mailto:support@swiftparcelglobal.online">support@swiftparcelglobal.online</a></div></footer>
+  <a class="whatsapp-float" href="https://wa.me/PUT_MY_USA_WHATSAPP_NUMBER_HERE" target="_blank" rel="noopener noreferrer" aria-label="Contact SwiftParcel Global on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.7a8.4 8.4 0 0 1-12.4 7.4L3.5 20.5l1.4-4.4a8.4 8.4 0 1 1 15.6-4.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.2 7.9c.2-.5.4-.5.7-.5h.5c.2 0 .4 0 .5.4l.7 1.7c.1.3.1.5-.1.7l-.5.6c-.2.2-.3.4-.1.7.3.5.8 1.2 1.5 1.8.8.7 1.5 1 1.9 1.2.3.1.5.1.7-.1l.8-.9c.2-.2.4-.3.7-.2l1.6.8c.3.2.4.3.4.5 0 .3-.2 1.2-.8 1.7-.5.5-1.2.7-1.8.6-.6-.1-1.4-.3-2.4-.8a9.3 9.3 0 0 1-3.1-2.4 9.6 9.6 0 0 1-1.9-2.8c-.5-1.1-.5-1.9-.4-2.4.2-.5.7-1.1 1.1-1.1Z" fill="currentColor"/></svg></a>
+  <script src="site.js"></script>
+  <script type="module" src="admin.js"></script>
+</body>
+</html>

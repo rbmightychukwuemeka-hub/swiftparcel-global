@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#061A3A">
+  <meta name="description" content="Track your parcel worldwide with SwiftParcel Global. Fast, secure, reliable shipping updates.">
+  <title>SwiftParcel Global — Worldwide Parcel Tracking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main navigation">
+      <a class="brand" href="index.html" aria-label="SwiftParcel Global home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 42 42" fill="none"><path d="M5 18.5 21 9l16 9.5v16L21 40 5 34.5v-16Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="m5.5 18.5 15.5 9 15.5-9M21 28v11M13 13.8l16 9.3" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="m28.7 3.2 1.8 4.1 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8 1.8-4.1Z" fill="#00C2FF"/></svg>
+        </span>
+        <span class="brand-name">SwiftParcel <b>Global</b></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-links" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="nav-links" id="primary-links">
+        <a href="index.html#services">Services</a>
+        <a href="index.html#how-it-works">How it works</a>
+        <a class="nav-track" href="track.html">Track a parcel <span aria-hidden="true">→</span></a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="live-dot"></span> CONNECTING THE WORLD, ONE DELIVERY AT A TIME</p>
+          <h1>Your world,<br><span>in motion.</span></h1>
+          <p class="hero-lead">Every parcel has a journey. Follow yours across the globe with clarity, confidence, and real-time updates.</p>
+          <form class="tracking-form" action="track.html" method="get">
+            <label class="sr-only" for="tracking-id">Enter your tracking number</label>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <input id="tracking-id" name="id" type="text" placeholder="Enter your tracking number" pattern="[Ss][Pp][Gg][0-9]{6}" maxlength="9" autocomplete="off" required>
+            <button type="submit" class="button button-cyan">Track parcel <span aria-hidden="true">→</span></button>
+          </form>
+          <p class="form-hint">Your tracking number starts with <strong>SPG</strong>, followed by 6 digits.</p>
+          <div class="trust-row"><span><span class="check-icon">✓</span> Secure tracking</span><span><span class="check-icon">✓</span> Global coverage</span></div>
+        </div>
+        <div class="hero-visual" aria-label="Parcel journey illustration">
+          <div class="visual-orbit orbit-one"></div><div class="visual-orbit orbit-two"></div>
+          <div class="map-dots" aria-hidden="true"></div>
+          <div class="route-line" aria-hidden="true"><span class="route-point point-one"></span><span class="route-point point-two"></span><span class="route-plane">✈</span></div>
+          <div class="parcel-card">
+            <div class="parcel-card-top"><span class="parcel-icon">▧</span><span class="status-pill"><span class="live-dot"></span> IN TRANSIT</span></div>
+            <p class="parcel-label">YOUR PARCEL</p>
+            <div class="parcel-track-id">SPG<span>847291</span></div>
+            <div class="parcel-route"><div><span class="route-label">FROM</span><strong>New York, USA</strong></div><div class="route-arrow">→</div><div><span class="route-label">TO</span><strong>London, UK</strong></div></div>
+            <div class="parcel-progress"><span></span></div>
+            <div class="parcel-progress-label"><span>On its way</span><span>Arriving soon</span></div>
+          </div>
+          <span class="floating-tag tag-left">🌎 &nbsp;Worldwide network</span>
+          <span class="floating-tag tag-right">↗ &nbsp;Live updates</span>
+          <div class="visual-caption">YOUR SHIPMENT, EVERY STEP OF THE WAY</div>
+        </div>
+      </div>
+      <div class="container hero-bottom"><span>FAST. SECURE. RELIABLE. WORLDWIDE.</span><span class="hero-bottom-line"></span><span>BUILT FOR THE WAY YOU MOVE</span></div>
+    </section>
+
+    <section class="section services-section" id="services">
+      <div class="container">
+        <div class="section-heading">
+          <div><p class="eyebrow eyebrow-dark">WHAT WE DO</p><h2>Shipping made <span>simple.</span></h2></div>
+          <p>From the first scan to the final doorstep, we're with your shipment at every turn.</p>
+        </div>
+        <div class="service-grid">
+          <article class="service-card"><span class="service-icon icon-blue">⌕</span><h3>Parcel Tracking</h3><p>Know where your package is and where it's headed, with one simple search.</p><a href="track.html">Track your parcel <span>→</span></a></article>
+          <article class="service-card"><span class="service-icon icon-cyan">↗</span><h3>International Shipping</h3><p>Cross-border delivery made clearer, with a network that connects you worldwide.</p><a href="#how-it-works">Explore our network <span>→</span></a></article>
+          <article class="service-card"><span class="service-icon icon-navy">◌</span><h3>Dispatch Support</h3><p>Our support team is here to help you navigate your delivery journey.</p><a href="mailto:support@swiftparcelglobal.online">Contact support <span>→</span></a></article>
+          <article class="service-card"><span class="service-icon icon-sky">◷</span><h3>Real-Time Updates</h3><p>Get the latest shipment milestones so you can plan for what comes next.</p><a href="track.html">See shipment updates <span>→</span></a></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section how-section" id="how-it-works">
+      <div class="container">
+        <div class="section-heading centered">
+          <p class="eyebrow eyebrow-dark">THREE STEPS. ZERO GUESSWORK.</p>
+          <h2>Follow the journey.</h2>
+          <p>All the details you need, right when you need them.</p>
+        </div>
+        <div class="steps-grid">
+          <article class="step-card"><span class="step-number">01</span><div class="step-icon">⌕</div><h3>Enter your number</h3><p>Find the tracking ID in your shipment confirmation and enter it above.</p><span class="step-connector" aria-hidden="true"></span></article>
+          <article class="step-card"><span class="step-number">02</span><div class="step-icon">◎</div><h3>See where it is</h3><p>View the latest status, location, and estimated delivery date.</p><span class="step-connector" aria-hidden="true"></span></article>
+          <article class="step-card"><span class="step-number">03</span><div class="step-icon">✈</div><h3>Stay in the know</h3><p>Follow each milestone as your parcel travels to its destination.</p></article>
+        </div>
+      </div>
+    </section>
+    <section class="cta-band"><div class="container cta-inner"><div><p class="eyebrow">READY WHEN YOU ARE</p><h2>Your next update is one search away.</h2></div><a class="button button-cyan" href="track.html">Track a parcel <span aria-hidden="true">→</span></a></div></section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <div><a class="brand footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 42 42" fill="none"><path d="M5 18.5 21 9l16 9.5v16L21 40 5 34.5v-16Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="m5.5 18.5 15.5 9 15.5-9M21 28v11" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="m28.7 3.2 1.8 4.1 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8 1.8-4.1Z" fill="#00C2FF"/></svg></span><span class="brand-name">SwiftParcel <b>Global</b></span></a><p class="footer-tagline">Fast. Secure. Reliable. Worldwide.</p></div>
+      <div class="footer-links"><div><strong>Explore</strong><a href="track.html">Track a parcel</a><a href="#services">Our services</a><a href="#how-it-works">How it works</a></div><div><strong>We're here to help</strong><a href="mailto:support@swiftparcelglobal.online">support@swiftparcelglobal.online</a><a href="https://wa.me/PUT_MY_USA_WHATSAPP_NUMBER_HERE" target="_blank" rel="noopener noreferrer">WhatsApp support</a></div></div>
+    </div>
+    <div class="container footer-bottom"><span>© <span id="copyright-year"></span> SwiftParcel Global. All rights reserved.</span><span>FAST. SECURE. RELIABLE. WORLDWIDE.</span></div>
+  </footer>
+  <a class="whatsapp-float" href="https://wa.me/PUT_MY_USA_WHATSAPP_NUMBER_HERE" target="_blank" rel="noopener noreferrer" aria-label="Contact SwiftParcel Global on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.7a8.4 8.4 0 0 1-12.4 7.4L3.5 20.5l1.4-4.4a8.4 8.4 0 1 1 15.6-4.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.2 7.9c.2-.5.4-.5.7-.5h.5c.2 0 .4 0 .5.4l.7 1.7c.1.3.1.5-.1.7l-.5.6c-.2.2-.3.4-.1.7.3.5.8 1.2 1.5 1.8.8.7 1.5 1 1.9 1.2.3.1.5.1.7-.1l.8-.9c.2-.2.4-.3.7-.2l1.6.8c.3.2.4.3.4.5 0 .3-.2 1.2-.8 1.7-.5.5-1.2.7-1.8.6-.6-.1-1.4-.3-2.4-.8a9.3 9.3 0 0 1-3.1-2.4 9.6 9.6 0 0 1-1.9-2.8c-.5-1.1-.5-1.9-.4-2.4.2-.5.7-1.1 1.1-1.1Z" fill="currentColor"/></svg></a>
+  <script src="site.js"></script>
+</body>
+</html>
