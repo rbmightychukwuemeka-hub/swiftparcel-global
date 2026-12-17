@@ -23,12 +23,12 @@ A mobile-first, static parcel tracking website for GitHub Pages. The pages use F
 
 1. Replace the example values in `firebase-config.js` with the Web app config from Firebase Console. These browser config values identify the Firebase project; they are not service-account credentials or API secrets.
 2. In **Firestore Database → Rules**, paste the contents of `firestore.rules` and publish them. Alternatively, deploy the same rules using the Firebase CLI.
-3. The rules allow the public to fetch a single, non-sensitive tracking document by its document ID, but prevent public collection listing and all public writes. Recipient contacts and package descriptions are in the `shipment_private` collection and are admin-only. Admins must have the Firebase custom claim `admin: true`.
+3. The rules allow the public to fetch a single, non-sensitive tracking document by its document ID, but prevent public collection listing and all public writes. Recipient contacts and package descriptions are in the `shipment_private` collection and are admin-only. Admin access requires Firebase Authentication and either the `admin: true` custom claim or the exact allowlisted email `admin@swiftparcel.com`.
 
-### Make your account an administrator
+### Administrator access
 
 1. Create your admin account in **Authentication → Users → Add user**.
-2. Grant its UID the `admin: true` custom claim with the Firebase Admin SDK. Run this one-time command on a trusted computer with Node.js. Do not put an Admin SDK service-account key in this website or commit it to Git:
+2. The signed-in `admin@swiftparcel.com` account is allowlisted in both `admin.js` and `firestore.rules`, so no custom claim is needed for it. To authorize another account, grant its UID the `admin: true` custom claim with the Firebase Admin SDK. Run this one-time command on a trusted computer with Node.js. Do not put an Admin SDK service-account key in this website or commit it to Git:
 
    ```sh
    npm install firebase-admin
@@ -36,7 +36,7 @@ A mobile-first, static parcel tracking website for GitHub Pages. The pages use F
    node --input-type=module -e 'import { initializeApp, applicationDefault } from "firebase-admin/app"; import { getAuth } from "firebase-admin/auth"; initializeApp({ credential: applicationDefault() }); const uid = process.argv[1]; if (!uid) throw new Error("Pass the admin user UID"); await getAuth().setCustomUserClaims(uid, { admin: true }); console.log(`Admin claim set for ${uid}`);' YOUR_ADMIN_USER_UID
    ```
 
-3. Sign out and sign in again on `admin.html` so the refreshed ID token contains the claim. Any other authenticated account is rejected by both the page and Firestore rules.
+3. After publishing the Firestore rules, sign in on `admin.html` with the allowlisted account. For accounts authorized by custom claim, sign out and sign in again so the refreshed ID token contains the claim. Any other authenticated account is rejected by both the page and Firestore rules.
 
 ## 3. Publish the site with GitHub Pages
 

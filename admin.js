@@ -26,6 +26,7 @@ const STATUS_OPTIONS = [
   "Delivery Failed",
   "On Hold"
 ];
+const ADMIN_EMAIL = "admin@swiftparcel.com";
 const loginPanel = document.querySelector("#login-panel");
 const loginForm = document.querySelector("#login-form");
 const loginMessage = document.querySelector("#login-message");
@@ -84,7 +85,7 @@ onAuthStateChanged(auth, async (user) => {
   }
   try {
     const token = await user.getIdTokenResult(true);
-    if (token.claims.admin !== true) {
+    if (token.claims.admin !== true && user.email?.toLowerCase() !== ADMIN_EMAIL) {
       await signOut(auth);
       displayAdmin(null);
       loginMessage.textContent = "This account is not authorized as a shipment administrator.";
